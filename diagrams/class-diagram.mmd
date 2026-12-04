@@ -1,0 +1,98 @@
+classDiagram
+direction TB
+class Library {
+  -catalog: List~Book~
+  -members: List~Member~
+  -loans: List~Loan~
+  -reservations: List~Reservation~
+  +addBook(book)
+  +registerMember(member)
+  +availableBooks() List~BookCopy~
+  +reserve(member, book, date) Reservation
+  +checkout(member, copy, librarian, date, dueDate) Loan
+  +checkedOutBooks(member) List~Loan~
+  +extendLoan(loan, today, newDueDate)
+  +checkIn(loan, librarian, date, condition, fines)
+  +overdueReport(today) List~Loan~
+  +inventoryReport() List~BookCopy~
+}
+class Member {
+  -memberId: String
+  -name: String
+  -contactDetails: String
+  -active: boolean
+  +getName() String
+  +getContactDetails() String
+  +isActive() boolean
+  +setActive(active)
+}
+class Librarian {
+  -librarianId: String
+  -name: String
+  +getName() String
+  +collectFine(fine)
+}
+class Book {
+  -isbn: String
+  -title: String
+  -author: String
+  -copies: List~BookCopy~
+  +addCopy(copyId) BookCopy
+  +getCopies() List~BookCopy~
+}
+class BookCopy {
+  -copyId: String
+  -book: Book
+  -condition: String
+  -available: boolean
+  +getCondition() String
+  +isAvailable() boolean
+  ~setCondition(condition)
+  ~setAvailable(available)
+}
+class Loan {
+  -member: Member
+  -copy: BookCopy
+  -checkoutBy: Librarian
+  -checkinBy: Librarian
+  -checkoutDate: LocalDate
+  -dueDate: LocalDate
+  -returnDate: LocalDate
+  -fines: List~Fine~
+  +getDueDate() LocalDate
+  +isOverdue(today) boolean
+  +isReturned() boolean
+  ~extend(today, newDueDate)
+  ~checkIn(librarian, date, condition, fines)
+  +getFines() List~Fine~
+}
+class Reservation {
+  -member: Member
+  -book: Book
+  -reservedDate: LocalDate
+  -active: boolean
+  +isActive() boolean
+  +cancel()
+  ~fulfill()
+}
+class Fine {
+  -reason: String
+  -amountCents: int
+  -paid: boolean
+  +getAmountCents() int
+  +getReason() String
+  +isPaid() boolean
+  ~markPaid()
+}
+Library "1" o-- "0..*" Book : catalog
+Library "1" o-- "0..*" Member : registers
+Library "1" -- "0..*" Loan : tracks
+Library "1" -- "0..*" Reservation : tracks
+Member "1" -- "0..*" Loan : borrows
+Member "1" -- "0..*" Reservation : places
+Book "1" -- "0..*" Reservation : requested for
+Book "1" *-- "0..*" BookCopy : contains
+BookCopy "1" -- "0..*" Loan : loan history
+Librarian "1" -- "0..*" Loan : checks out
+Librarian "0..1" -- "0..*" Loan : checks in
+Loan "1" *-- "0..2" Fine : incurs
